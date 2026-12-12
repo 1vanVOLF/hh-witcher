@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using hhWitcher.Core.Data;
+using hhWitcher.WebAPI.IoC;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,9 @@ builder.Host.UseSerilog((context, config) =>
 // PostgreSQL
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.ConfigureMapper();
+builder.Services.ConfigureServices();
 
 
 // Swagger

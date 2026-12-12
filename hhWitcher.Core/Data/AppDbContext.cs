@@ -14,6 +14,7 @@ public class AppDbContext : DbContext
     public DbSet<Order> Orders { get; set; }
     public DbSet<Review> Reviews { get; set; }
     public DbSet<Appeal> Appeals { get; set; }
+    public DbSet<OrderResponse> OrderResponses { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,6 +28,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Order>().ToTable("orders");
         modelBuilder.Entity<Review>().ToTable("reviews");
         modelBuilder.Entity<Appeal>().ToTable("appeals");
+        modelBuilder.Entity<OrderResponse>().ToTable("order_responses");
         
         modelBuilder.Entity<User>()
             .HasDiscriminator<string>("UserType")
@@ -55,5 +57,18 @@ public class AppDbContext : DbContext
             .HasOne(a => a.User)
             .WithMany()
             .HasForeignKey(a => a.UserId);
+
+        
+        modelBuilder.Entity<OrderResponse>()
+            .HasOne(or => or.Order)
+            .WithMany(o => o.Responses)
+            .HasForeignKey(or => or.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<OrderResponse>()
+            .HasOne(or => or.Executor)
+            .WithMany()
+            .HasForeignKey(or => or.ExecutorId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

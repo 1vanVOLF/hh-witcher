@@ -17,7 +17,7 @@ namespace hhWitcher.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -51,7 +51,7 @@ namespace hhWitcher.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Appeals");
+                    b.ToTable("appeals", (string)null);
                 });
 
             modelBuilder.Entity("hhWitcher.Core.Entities.Order", b =>
@@ -64,8 +64,19 @@ namespace hhWitcher.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<Guid?>("ExecutorId")
                         .HasColumnType("uuid");
@@ -81,13 +92,52 @@ namespace hhWitcher.Infrastructure.Migrations
                     b.Property<decimal>("Price")
                         .HasColumnType("numeric");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CustomerId");
 
                     b.HasIndex("ExecutorId");
 
-                    b.ToTable("Orders");
+                    b.ToTable("orders", (string)null);
+                });
+
+            modelBuilder.Entity("hhWitcher.Core.Entities.OrderResponse", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ExecutorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsAccepted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("ProposedPrice")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExecutorId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("order_responses", (string)null);
                 });
 
             modelBuilder.Entity("hhWitcher.Core.Entities.Review", b =>
@@ -114,7 +164,7 @@ namespace hhWitcher.Infrastructure.Migrations
 
                     b.HasIndex("OrderId");
 
-                    b.ToTable("Reviews");
+                    b.ToTable("reviews", (string)null);
                 });
 
             modelBuilder.Entity("hhWitcher.Core.Entities.User", b =>
@@ -131,10 +181,6 @@ namespace hhWitcher.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<string>("UserType")
                         .IsRequired()
                         .HasMaxLength(8)
@@ -142,7 +188,7 @@ namespace hhWitcher.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.ToTable("users", (string)null);
 
                     b.HasDiscriminator<string>("UserType").HasValue("User");
 
@@ -160,6 +206,8 @@ namespace hhWitcher.Infrastructure.Migrations
                     b.Property<string>("Settlement")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.ToTable("users", (string)null);
 
                     b.HasDiscriminator().HasValue("Customer");
                 });
@@ -179,12 +227,16 @@ namespace hhWitcher.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.ToTable("users", (string)null);
+
                     b.HasDiscriminator().HasValue("Executor");
                 });
 
             modelBuilder.Entity("hhWitcher.Core.Entities.Support", b =>
                 {
                     b.HasBaseType("hhWitcher.Core.Entities.User");
+
+                    b.ToTable("users", (string)null);
 
                     b.HasDiscriminator().HasValue("Support");
                 });
@@ -218,6 +270,25 @@ namespace hhWitcher.Infrastructure.Migrations
                     b.Navigation("Executor");
                 });
 
+            modelBuilder.Entity("hhWitcher.Core.Entities.OrderResponse", b =>
+                {
+                    b.HasOne("hhWitcher.Core.Entities.Executor", "Executor")
+                        .WithMany()
+                        .HasForeignKey("ExecutorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("hhWitcher.Core.Entities.Order", "Order")
+                        .WithMany("Responses")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Executor");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("hhWitcher.Core.Entities.Review", b =>
                 {
                     b.HasOne("hhWitcher.Core.Entities.Order", "Order")
@@ -231,6 +302,8 @@ namespace hhWitcher.Infrastructure.Migrations
 
             modelBuilder.Entity("hhWitcher.Core.Entities.Order", b =>
                 {
+                    b.Navigation("Responses");
+
                     b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618
